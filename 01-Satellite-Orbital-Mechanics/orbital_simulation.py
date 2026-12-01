@@ -3,6 +3,7 @@ Run: python orbital_simulation.py
 All distances and times inside the solver use SI units.
 """
 from pathlib import Path
+from numbers import Real, Integral
 import csv
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,7 +16,8 @@ M = 5.972e24
 R_EARTH = 6371e3
 MU = G * M
 BASE_ALTITUDE = 400e3
-OUT = Path('results')
+# Save outputs beside the script so README links work from any working directory.
+OUT = Path(__file__).resolve().parent / 'results' if '__file__' in globals() else Path('results')
 
 # ------------------------------------------------------------
 # 1. Physics and numerical solver
@@ -122,12 +124,30 @@ def save_figure(fig, filename):
     plt.close(fig)
 
 
+def format_result(value):
+    """Display results to 2 d.p.; keep very small nonzero values visible."""
+    # Boolean flags and text labels should not be converted to numbers.
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+        return value
+    # Keep whole-number counts as integers.
+    if isinstance(value, Integral):
+        return str(value)
+    # Missing periods (impact or escape) are not zero.
+    if not np.isfinite(value):
+        return str(value)
+    # Scientific notation keeps tiny errors and solver tolerances readable.
+    if 0 < abs(value) < 0.01:
+        return f"{value:.2e}"
+    return f"{value:.2f}"
+
+
 def write_csv(filename, rows):
     """Save dictionaries as a CSV table with column names in the header."""
     with (OUT/filename).open('w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: format_result(value) for key, value in row.items()}
+                         for row in rows)
 
 
 def orbit_axes(ax):
@@ -159,10 +179,10 @@ def altitude_investigation():
         if altitude_km == 400:
             circular = s
     write_csv('altitude_results.csv', rows)
-    print('\nALTITUDE INVESTIGATION (3 significant figures)')
+    print('\nALTITUDE INVESTIGATION (2 decimal places)')
     print(f"{'Altitude (km)':>14} {'Speed (km/s)':>14} {'Theory T (min)':>16} {'Numerical T':>14} {'Rel. T error':>14}")
     for row in rows:
-        print(f"{row['altitude_km']:14d} {row['numerical_mean_speed_km_s']:14.3g} {row['theory_period_min']:16.3g} {row['numerical_period_min']:14.3g} {row['period_relative_error']:14.3g}")
+        print(f"{row['altitude_km']:14d} {row['numerical_mean_speed_km_s']:14.2f} {row['theory_period_min']:16.2f} {row['numerical_period_min']:14.2f} {row['period_relative_error']:14.2e}")
     fig, ax = plt.subplots(figsize=(7, 7))
     orbit_axes(ax)
     ax.plot(circular['x']/1000, circular['y']/1000, color='darkorange', label='Numerical orbit')
@@ -217,7 +237,7 @@ def trajectory_investigation():
     write_csv('trajectory_results.csv', rows)
     print('\nTRAJECTORY INVESTIGATION')
     for row in rows:
-        print(f"{row['case']}: v={row['initial_speed_km_s']:.3g} km/s, e={row['theoretical_eccentricity']:.3g}, impact={row['impact']}")
+        print(f"{row['case']}: v={row['initial_speed_km_s']:.2f} km/s, e={row['theoretical_eccentricity']:.2f}, impact={row['impact']}")
     # Separate panels prevent the long escape paths from hiding low orbits.
     fig, axes = plt.subplots(2, 3, figsize=(12, 8))
     for ax, (name, s) in zip(axes.flat, solutions.items()):
@@ -227,7 +247,7 @@ def trajectory_investigation():
         if s['impact']:
             ax.scatter(s['x'][-1]/1000, s['y'][-1]/1000, marker='x', color='red', s=45, zorder=6, label='Impact')
             ax.legend(fontsize=8)
-        ax.set_title(f"{name}\ne = {s['th']['e']:.3g}", fontsize=10)
+        ax.set_title(f"{name}\ne = {s['th']['e']:.2f}", fontsize=10)
     axes.flat[-1].axis('off')
     fig.suptitle('Changing the initial tangential velocity at 400 km altitude')
     save_figure(fig, 'trajectory_comparison.png')
@@ -249,7 +269,7 @@ def conservation_investigation(circular, elliptical):
         rows.append(dict(case=name, duration_min=s['t'][-1]/60,
                          max_relative_energy_drift=np.max(energy_error),
                          max_relative_angular_momentum_drift=np.max(s['h_error'])))
-        print(f"{name}: max relative energy drift={np.max(energy_error):.3g}; max angular momentum drift={np.max(s['h_error']):.3g}")
+        print(f"{name}: max relative energy drift={np.max(energy_error):.2e}; max angular momentum drift={np.max(s['h_error']):.2e}")
     write_csv('conservation_results.csv', rows)
     axes[0].set_ylabel('Relative energy drift')
     axes[1].set_ylabel('Relative angular momentum drift')
@@ -280,7 +300,7 @@ def method_investigation():
     write_csv('solver_comparison.csv', rows)
     print('\nSOLVER COMPARISON (10 theoretical periods)')
     for row in rows:
-        print(f"{row['method']:6s} rtol={row['rtol']:.0e}  nfev={row['function_evaluations']:6d}  period error={row['period_relative_error']:.3g}  energy drift={row['max_relative_energy_drift']:.3g}")
+        print(f"{row['method']:6s} rtol={row['rtol']:.2e}  nfev={row['function_evaluations']:6d}  period error={row['period_relative_error']:.2e}  energy drift={row['max_relative_energy_drift']:.2e}")
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.5))
     for method in methods:
         subset = [r for r in rows if r['method']==method]
@@ -318,7 +338,7 @@ def create_animation(s):
         # set_data updates existing artists rather than drawing new ones.
         trail.set_data(x[:frame+1], y[:frame+1])
         satellite.set_data([x[frame]], [y[frame]])
-        title.set_text(f"Elliptical orbit | t = {s['t'][indices[frame]]/60:.1f} min")
+        title.set_text(f"Elliptical orbit | t = {s['t'][indices[frame]]/60:.2f} min")
         return trail, satellite, title
     animation = FuncAnimation(fig, update, frames=len(indices), interval=70, blit=False)
     animation.save(OUT/'elliptical_orbit.gif', writer=PillowWriter(fps=14), dpi=90)
