@@ -1,6 +1,0 @@
-case,velocity_factor,initial_speed_km_s,theoretical_eccentricity,numerical_mean_eccentricity,max_absolute_eccentricity_error,max_sampled_altitude_km,theoretical_periapsis_altitude_km,theoretical_period_min,numerical_period_min,final_time_min,final_altitude_km,impact
-Sub-circular / impact,0.95,7.29,0.10,0.10,9.96e-10,400.00,-803.05,nan,nan,16.90,0.00,True
-Circular,1.00,7.67,0.00,1.14e-09,2.03e-09,400.00,400.00,92.42,92.42,184.83,400.00,False
-Elliptical,1.15,8.82,0.32,0.32,2.23e-09,6846.19,400.00,165.72,165.72,331.44,400.00,False
-Parabolic escape,1.41,10.85,1.00,1.00,2.98e-09,66645.34,400.00,nan,nan,277.25,66645.34,False
-Hyperbolic escape,1.50,11.51,1.25,1.25,3.63e-09,88004.64,400.00,nan,nan,277.25,88004.64,False
