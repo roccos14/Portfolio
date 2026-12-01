@@ -102,12 +102,17 @@ Relevant areas of study:
 
 ## Future Projects
 
-Potential areas for further investigation include:
+### Heat Shield Thermal Protection Modelling
+Investigation of heat transfer through thermal protection
+materials using numerical solutions to the heat equation.
 
-- Spacecraft thermal modelling.
-- Atmospheric re-entry simulations.
-- Satellite orbital transfers.
-- Astronomical data analysis.
+### Spacecraft Atmospheric Re-entry Simulation
+Numerical modelling of atmospheric drag, spacecraft
+deceleration and aerodynamic heating during re-entry.
+
+These projects will build on my understanding of computational
+physics, thermodynamics and numerical modelling alongside
+my Astrophysics degree.
 
 ## Career Interests
 
