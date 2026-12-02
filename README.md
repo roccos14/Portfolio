@@ -137,4 +137,4 @@ are included within the individual project documentation.
 Open to summer 2027 internship opportunities within the
 aerospace and space industries.
 
-Email: [roccostratford14@gmail.com](roccostratford14@gmail.com)
+Email: [roccostratford14@gmail.com]()
